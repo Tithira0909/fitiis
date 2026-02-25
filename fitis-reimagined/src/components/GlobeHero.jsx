@@ -70,21 +70,6 @@ const GlobeHero = ({ title, subtitle }) => {
       ring.lookAt(new THREE.Vector3(0,0,0));
       scene.add(ring);
 
-      // Particle System (Stars)
-      const starsGeometry = new THREE.BufferGeometry();
-      const starsCount = 800;
-      const starsPos = [];
-      for(let i=0; i<starsCount; i++) {
-        const x = (Math.random() - 0.5) * 30;
-        const y = (Math.random() - 0.5) * 30;
-        const z = (Math.random() - 0.5) * 30;
-        starsPos.push(x, y, z);
-      }
-      starsGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starsPos, 3));
-      const starsMaterial = new THREE.PointsMaterial({color: 0x2563eb, size: 0.03, transparent: true, opacity: 0.3});
-      const stars = new THREE.Points(starsGeometry, starsMaterial);
-      scene.add(stars);
-
       camera.position.z = 7;
 
       // --- SCROLL TRIGGERED 3D MOVEMENT ---
@@ -113,7 +98,6 @@ const GlobeHero = ({ title, subtitle }) => {
         frameId = requestAnimationFrame(animate);
         points.rotation.y += 0.0012;
         globe.rotation.y += 0.0012;
-        if (stars) stars.rotation.y -= 0.0005;
 
         // Pulse Effect for Sri Lanka
         const scale = 1 + Math.sin(Date.now() * 0.005) * 0.5;
@@ -128,6 +112,7 @@ const GlobeHero = ({ title, subtitle }) => {
     init();
 
     // GSAP TEXT ANIMATIONS
+    // Use gsap context for cleanup
     const ctx = gsap.context(() => {
         gsap.from(".hero-content > *", {
             y: 80,
@@ -140,12 +125,10 @@ const GlobeHero = ({ title, subtitle }) => {
 
 
     const handleResize = () => {
-      if (!mountRef.current || !camera || !renderer) return;
-      const width = mountRef.current.clientWidth;
-      const height = mountRef.current.clientHeight;
-      camera.aspect = width / height;
+      if (!mount || !camera || !renderer) return;
+      camera.aspect = mount.clientWidth / mount.clientHeight;
       camera.updateProjectionMatrix();
-      renderer.setSize(width, height);
+      renderer.setSize(mount.clientWidth, mount.clientHeight);
     };
     window.addEventListener('resize', handleResize);
 
@@ -155,11 +138,10 @@ const GlobeHero = ({ title, subtitle }) => {
       if (mount && renderer && renderer.domElement) {
         mount.removeChild(renderer.domElement);
       }
-      ctx.revert();
-      // Dispose geometries and materials if necessary to prevent memory leaks
       if (renderer) renderer.dispose();
+      ctx.revert();
     };
-  }, [title]);
+  }, [title]); // re-run if title changes? mostly just on mount
 
   return (
     <div ref={containerRef} className="relative w-full h-screen overflow-hidden bg-white">

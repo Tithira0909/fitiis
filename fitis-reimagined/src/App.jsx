@@ -4,7 +4,7 @@ import HomePage from './components/HomePage';
 import ChapterPage from './components/ChapterPage';
 import { CHAPTERS_DATA } from './data';
 
-function App() {
+export default function App() {
   const [currentPage, setCurrentPage] = useState('home');
 
   useEffect(() => {
@@ -23,5 +23,3 @@ function App() {
     </Layout>
   );
 }
-
-export default App;
